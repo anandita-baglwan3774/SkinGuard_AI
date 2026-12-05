@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skin Disease Prediction</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap");
+
+      :root {
+        --ink-950: #081018;
+        --ink-900: #112130;
+        --ink-800: #193244;
+        --mist-200: #dceef8;
+        --mint-400: #40e7b9;
+        --teal-500: #1ec8c0;
+        --gold-400: #f8c85d;
+        --danger-400: #ff8f8f;
+        --panel: rgba(8, 16, 24, 0.78);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Manrope", sans-serif;
+        color: var(--mist-200);
+        line-height: 1.6;
+        background: linear-gradient(150deg, #0d1b2a 0%, #1b263b 50%, #2e3f57 100%);
+      }
+
+      #bgCanvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1;
+        background: radial-gradient(circle at 20% 10%, rgba(64, 231, 185, 0.25) 0%, transparent 42%),
+          radial-gradient(circle at 80% 15%, rgba(248, 200, 93, 0.2) 0%, transparent 35%),
+          radial-gradient(circle at 50% 80%, rgba(30, 200, 192, 0.24) 0%, transparent 45%),
+          #081018;
+      }
+
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 999;
+        height: 76px;
+        padding: 12px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(220, 238, 248, 0.12);
+        backdrop-filter: blur(10px);
+        background: rgba(8, 16, 24, 0.72);
+      }
+
+      .header-logo {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: 6px;
+      }
+
+      .header-logo img {
+        width: 88px;
+        height: 52px;
+        object-fit: cover;
+        transition: transform 0.25s ease;
+      }
+
+      .header-logo:hover img {
+        transform: scale(1.06);
+      }
+
+      .header-logo h1 {
+        margin: 0 0 0 -20px;
+        color: #f5fcff;
+        font-size: 1.55rem;
+        font-weight: 800;
+        letter-spacing: 0.02em;
+      }
+
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-right: 10px;
+      }
+
+      nav ul {
+        display: flex;
+        list-style: none;
+        gap: 10px;
+        margin: 0;
+        padding: 8px;
+        border-radius: 999px;
+        background: rgba(17, 33, 48, 0.9);
+        border: 1px solid rgba(220, 238, 248, 0.08);
+      }
+
+      nav ul li {
+        margin: 0;
+      }
+
+      nav a {
+        display: inline-block;
+        text-decoration: none;
+        color: #eaf7ff;
+        font-weight: 600;
+        font-size: 0.94rem;
+        padding: 10px 14px;
+        border-radius: 999px;
+        transition: transform 0.2s ease, background-color 0.2s ease;
+      }
+
+      nav a:hover {
+        transform: translateY(-1px);
+        background: rgba(64, 231, 185, 0.15);
+      }
+
+      .hamburger {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        cursor: pointer;
+      }
+
+      .hamburger div {
+        width: 28px;
+        height: 3px;
+        background-color: #f1fcff;
+        border-radius: 6px;
+      }
+
+      .marquee-container {
+        margin-top: 76px;
+        background: linear-gradient(90deg, rgba(248, 200, 93, 0.18), rgba(30, 200, 192, 0.2));
+        border-bottom: 1px solid rgba(248, 200, 93, 0.4);
+        padding: 10px 0;
+      }
+
+      .marquee-container marquee {
+        color: #fff6dc;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .container {
+        width: min(900px, calc(100vw - 32px));
+        margin: 30px auto;
+        padding: 28px;
+        border-radius: 22px;
+        border: 1px solid rgba(220, 238, 248, 0.16);
+        background: var(--panel);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+      }
+
+      .container h1 {
+        margin: 0 0 8px;
+        text-align: center;
+        color: #f0fcff;
+        font-size: clamp(1.6rem, 3.8vw, 2.4rem);
+        letter-spacing: 0.01em;
+      }
+
+      .subtitle {
+        text-align: center;
+        margin: 0 0 22px;
+        color: #b4d7e6;
+      }
+
+      .upload-card {
+        border: 1px dashed rgba(64, 231, 185, 0.6);
+        border-radius: 18px;
+        padding: 20px;
+        background: linear-gradient(145deg, rgba(25, 50, 68, 0.6), rgba(17, 33, 48, 0.85));
+        margin-bottom: 16px;
+        transition: border-color 0.25s ease, transform 0.2s ease;
+      }
+
+      .upload-card.drag-over {
+        border-color: var(--gold-400);
+        transform: translateY(-2px);
+      }
+
+      .upload-title {
+        margin: 0 0 8px;
+        font-size: 1rem;
+        font-weight: 700;
+        color: #ecfcff;
+      }
+
+      .upload-hint {
+        margin: 6px 0 12px;
+        color: #9fc0cf;
+        font-size: 0.92rem;
+      }
+
+      .file-input-hidden {
+        display: none;
+      }
+
+      .file-picker-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 46px;
+        width: 100%;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--mint-400), var(--teal-500));
+        color: #08201d;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition: transform 0.2s ease, filter 0.2s ease;
+      }
+
+      .file-picker-btn:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+      }
+
+      .selected-file {
+        margin: 12px 0 0;
+        color: #d8eef8;
+        font-size: 0.92rem;
+        font-weight: 600;
+      }
+
+      .selected-file.error {
+        color: var(--danger-400);
+      }
+
+      .preview-wrapper {
+        display: none;
+        margin-top: 14px;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(220, 238, 248, 0.16);
+      }
+
+      .preview-wrapper img {
+        display: block;
+        width: 100%;
+        max-height: 260px;
+        object-fit: cover;
+      }
+
+      input[type="tel"] {
+        width: 100%;
+        min-height: 48px;
+        margin: 8px 0 16px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(220, 238, 248, 0.2);
+        background: rgba(220, 238, 248, 0.06);
+        color: #f2fcff;
+        font-size: 0.97rem;
+      }
+
+      input[type="tel"]:focus {
+        outline: none;
+        border-color: var(--mint-400);
+        box-shadow: 0 0 0 3px rgba(64, 231, 185, 0.18);
+      }
+
+      input[type="tel"]::placeholder {
+        color: rgba(220, 238, 248, 0.68);
+      }
+
+      button {
+        width: 100%;
+        min-height: 50px;
+        border: none;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #f8c85d, #ffa86b);
+        color: #2c1f00;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.2s ease, filter 0.2s ease;
+      }
+
+      button:hover {
+        filter: brightness(1.04);
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.7;
+        transform: none;
+      }
+
+      #loading {
+        text-align: center;
+        margin-top: 18px;
+      }
+
+      #loading .spinner {
+        border: 4px solid rgba(220, 238, 248, 0.2);
+        border-radius: 50%;
+        border-top: 4px solid #ffffff;
+        width: 38px;
+        height: 38px;
+        animation: spin 0.9s linear infinite;
+        margin: 0 auto;
+      }
+
+      #result {
+        margin-top: 24px;
+        display: none;
+      }
+
+      #result h2 {
+        margin: 0 0 14px;
+        font-size: 1.45rem;
+      }
+
+      #diseaseName strong {
+        color: var(--gold-400);
+      }
+
+      #diseaseName span {
+        color: #ffffff;
+      }
+
+      #uploadedImage {
+        width: 100%;
+        max-width: 360px;
+        max-height: 300px;
+        object-fit: cover;
+        display: none;
+        margin: 10px auto 18px;
+        border-radius: 14px;
+        border: 1px solid rgba(220, 238, 248, 0.16);
+      }
+
+      .info {
+        background: rgba(25, 50, 68, 0.64);
+        border: 1px solid rgba(220, 238, 248, 0.1);
+        border-radius: 12px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+
+      .info h3 {
+        margin: 0 0 8px;
+        color: var(--mint-400);
+      }
+
+      .info p {
+        margin: 0;
+      }
+
+      .info ul {
+        margin: 8px 0 0;
+        padding-left: 18px;
+      }
+
+      .info li {
+        margin-bottom: 6px;
+      }
+
+      .questionnaire-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(8, 16, 24, 0.58);
+        backdrop-filter: blur(10px);
+      }
+
+      .questionnaire-modal.open {
+        display: flex;
+      }
+
+      .questionnaire-card {
+        width: min(700px, 100%);
+        border-radius: 22px;
+        border: 1px solid rgba(220, 238, 248, 0.22);
+        background: linear-gradient(160deg, rgba(220, 238, 248, 0.12), rgba(220, 238, 248, 0.04));
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+
+      .questionnaire-head {
+        padding: 16px 18px;
+        border-bottom: 1px solid rgba(220, 238, 248, 0.18);
+      }
+
+      .questionnaire-title {
+        margin: 0;
+        font-size: 1.15rem;
+        color: #f2fcff;
+        font-weight: 800;
+      }
+
+      .questionnaire-subtitle {
+        margin: 6px 0 0;
+        color: #c2dfeb;
+        font-size: 0.92rem;
+      }
+
+      .step-progress {
+        margin-top: 10px;
+        height: 8px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(220, 238, 248, 0.12);
+        overflow: hidden;
+      }
+
+      .step-progress-fill {
+        height: 100%;
+        width: 25%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--mint-400), var(--gold-400));
+        transition: width 0.24s ease;
+      }
+
+      .questionnaire-body {
+        padding: 18px;
+      }
+
+      .step-pane {
+        display: none;
+      }
+
+      .step-pane.active {
+        display: block;
+      }
+
+      .step-q {
+        margin: 0 0 12px;
+        font-size: 1.02rem;
+        font-weight: 700;
+        color: #f4fcff;
+      }
+
+      .option-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .option-item {
+        border: 1px solid rgba(220, 238, 248, 0.2);
+        border-radius: 12px;
+        background: rgba(8, 16, 24, 0.34);
+        min-height: 46px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.92rem;
+      }
+
+      .option-item input {
+        accent-color: var(--mint-400);
+      }
+
+      .symptom-box {
+        width: 100%;
+        min-height: 110px;
+        border-radius: 14px;
+        border: 1px solid rgba(220, 238, 248, 0.24);
+        background: rgba(8, 16, 24, 0.34);
+        color: #f2fcff;
+        font-family: inherit;
+        font-size: 0.95rem;
+        padding: 12px;
+        resize: vertical;
+      }
+
+      .unknown-check {
+        margin-top: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #d9edf8;
+        font-size: 0.9rem;
+      }
+
+      .questionnaire-error {
+        margin-top: 10px;
+        color: var(--danger-400);
+        font-size: 0.9rem;
+        min-height: 22px;
+      }
+
+      .questionnaire-actions {
+        padding: 14px 18px 18px;
+        border-top: 1px solid rgba(220, 238, 248, 0.16);
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .ghost-btn,
+      .primary-btn {
+        min-width: 120px;
+        min-height: 44px;
+        border-radius: 999px;
+        border: none;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .ghost-btn {
+        background: rgba(220, 238, 248, 0.14);
+        color: #e8f6ff;
+      }
+
+      .primary-btn {
+        background: linear-gradient(90deg, var(--mint-400), var(--gold-400));
+        color: #122024;
+      }
+
+
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media screen and (max-width: 860px) {
+        .hamburger {
+          display: flex;
+        }
+
+        nav ul {
+          display: none;
+          position: absolute;
+          top: 74px;
+          right: 16px;
+          width: min(280px, calc(100vw - 32px));
+          flex-direction: column;
+          border-radius: 16px;
+          padding: 12px;
+          gap: 6px;
+          background: rgba(12, 28, 40, 0.96);
+        }
+
+        nav ul.active {
+          display: flex;
+        }
+
+        nav a {
+          width: 100%;
+        }
+
+        .container {
+          margin-top: 20px;
+          padding: 22px 16px;
+        }
+
+        .header-logo h1 {
+          font-size: 1.25rem;
+          margin-left: -18px;
+        }
+
+        .option-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .questionnaire-actions {
+          flex-wrap: wrap;
+        }
+
+        .ghost-btn,
+        .primary-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="bgCanvas"></canvas>
+    <header>
+      <div class="header-logo">
+        <img src="../static/images/D.png" alt="Photo" />
+        <h1>ermaSense.ai</h1>
+      </div>
+      <nav>
+        <div class="hamburger" onclick="toggleMenu()">
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
+        <ul>
+          <li><a href="/">Predict</a></li>
+          <li><a href="/location">Search Dermatologists</a></li>
+          <li><a href="/contact">Contact Us</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <div class="marquee-container">
+      <marquee
+        >⚠️ AI predictions can be incorrect. Consult a dermatologist for an
+        accurate diagnosis. ⚠️</marquee
+      >
+    </div>
+
+    <div class="container">
+      <h1>Skin Disease Detection</h1>
+      <p class="subtitle">
+        Upload a clear skin photo to get quick AI-based guidance.
+      </p>
+
+      <div class="upload-card" id="uploadCard">
+        <p class="upload-title">1. Choose a Skin Image</p>
+        <input
+          type="file"
+          id="fileInput"
+          class="file-input-hidden"
+          accept="image/*"
+          capture="environment"
+        />
+        <label class="file-picker-btn" for="fileInput">Choose File or Open Camera</label>
+        <p class="upload-hint">
+          Drag and drop is also supported. Use JPG, PNG, or WEBP (max 10 MB).
+        </p>
+        <p id="selectedFileText" class="selected-file">No image selected yet.</p>
+        <div id="previewWrapper" class="preview-wrapper">
+          <img id="previewImage" alt="Selected preview" />
+        </div>
+      </div>
+
+      <input
+        type="tel"
+        name="phone"
+        placeholder="Enter your phone number (e.g., +919876543210) for SMS results"
+        pattern="[+][0-9]{10,15}"
+        title="Please enter a valid phone number with country code (e.g., +919876543210)"
+      />
+      <button id="analyzeBtn" onclick="predictDisease()">Analyze Image</button>
+
+      <div id="loading" style="display: none">
+        <p>Analyzing Image... Please wait.</p>
+        <div class="spinner"></div>
+      </div>
+
+      <div id="result">
+        <h2 id="diseaseName">
+          <strong>Predicted Disease:</strong> <span></span>
+        </h2>
+        <img id="uploadedImage" src="" alt="Uploaded Image" />
+
+        <div class="info">
+          <h3>Overview</h3>
+          <p id="resultSummary"></p>
+        </div>
+
+        <div class="info">
+          <h3>Possible Cause</h3>
+          <p id="resultCause"></p>
+        </div>
+
+        <div class="info">
+          <h3>Prevention Tips</h3>
+          <ul id="preventionList"></ul>
+        </div>
+
+        <div class="info">
+          <h3>Self Care</h3>
+          <ul id="selfCareList"></ul>
+        </div>
+
+        <div class="info">
+          <h3>What To Avoid</h3>
+          <ul id="avoidList"></ul>
+        </div>
+
+        <div class="info">
+          <h3>When To Visit Dermatologist</h3>
+          <p id="visitDoctorText"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="questionnaireModal" class="questionnaire-modal" aria-hidden="true">
+      <div class="questionnaire-card" role="dialog" aria-modal="true" aria-labelledby="questionnaireTitle">
+        <div class="questionnaire-head">
+          <h3 id="questionnaireTitle" class="questionnaire-title">Quick Dermatology Questions</h3>
+          <p class="questionnaire-subtitle">These common doctor questions help improve the final AI guidance.</p>
+          <div class="step-progress">
+            <div id="stepProgressFill" class="step-progress-fill"></div>
+          </div>
+        </div>
+        <div class="questionnaire-body">
+          <div class="step-pane active" data-step="1">
+            <p class="step-q">1. From when has this skin issue started?</p>
+            <div class="option-grid" id="startedWhenOptions">
+              <label class="option-item"><input type="radio" name="started_when" value="Within last 1 week" /> Within last 1 week</label>
+              <label class="option-item"><input type="radio" name="started_when" value="1 to 4 weeks ago" /> 1 to 4 weeks ago</label>
+              <label class="option-item"><input type="radio" name="started_when" value="1 to 6 months ago" /> 1 to 6 months ago</label>
+              <label class="option-item"><input type="radio" name="started_when" value="More than 6 months" /> More than 6 months</label>
+              <label class="option-item"><input type="radio" name="started_when" value="I do not know" /> I do not know</label>
+            </div>
+          </div>
+
+          <div class="step-pane" data-step="2">
+            <p class="step-q">2. Do you notice any trigger or pattern?</p>
+            <div class="option-grid" id="triggerOptions">
+              <label class="option-item"><input type="radio" name="possible_triggers" value="After heat or sweating" /> After heat or sweating</label>
+              <label class="option-item"><input type="radio" name="possible_triggers" value="After new soap/cosmetic" /> After new soap/cosmetic</label>
+              <label class="option-item"><input type="radio" name="possible_triggers" value="After food or medicine" /> After food or medicine</label>
+              <label class="option-item"><input type="radio" name="possible_triggers" value="No clear trigger" /> No clear trigger</label>
+              <label class="option-item"><input type="radio" name="possible_triggers" value="I do not know" /> I do not know</label>
+            </div>
+          </div>
+
+          <div class="step-pane" data-step="3">
+            <p class="step-q">3. Do you know what might be causing it?</p>
+            <div class="option-grid" id="knownCauseOptions">
+              <label class="option-item"><input type="radio" name="known_causes" value="Possible allergy" /> Possible allergy</label>
+              <label class="option-item"><input type="radio" name="known_causes" value="Possible infection" /> Possible infection</label>
+              <label class="option-item"><input type="radio" name="known_causes" value="Family history of similar issue" /> Family history of similar issue</label>
+              <label class="option-item"><input type="radio" name="known_causes" value="No known cause" /> No known cause</label>
+              <label class="option-item"><input type="radio" name="known_causes" value="I do not know" /> I do not know</label>
+            </div>
+          </div>
+
+          <div class="step-pane" data-step="4">
+            <p class="step-q">4. Describe the problem in your own words (for example: itching, burning, pain, spread area).</p>
+            <textarea id="symptomText" class="symptom-box" placeholder="Example: Itching on left arm for 2 weeks, becomes red after sweating."></textarea>
+            <label class="unknown-check">
+              <input type="checkbox" id="symptomUnknown" /> I do not know / unable to describe
+            </label>
+          </div>
+
+          <p id="questionnaireError" class="questionnaire-error"></p>
+        </div>
+        <div class="questionnaire-actions">
+          <button id="questionnaireCancel" type="button" class="ghost-btn">Cancel</button>
+          <button id="questionnaireBack" type="button" class="ghost-btn">Back</button>
+          <button id="questionnaireNext" type="button" class="primary-btn">Next</button>
+        </div>
+      </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+      const diseaseData = {
+        Acne: {
+          description:
+            "A common skin condition that occurs when hair follicles become clogged with oil and dead skin cells, leading to pimples, blackheads, and whiteheads.",
+          cause:
+            "Hormonal changes, excessive oil production, bacteria, and inflammation.",
+          treatment:
+            "Use topical treatments (benzoyl peroxide, salicylic acid), oral medications, and maintain proper skincare.",
+        },
+        Actinic_Keratosis: {
+          description:
+            "A rough, scaly patch on the skin caused by years of sun exposure, which may develop into skin cancer if untreated.",
+          cause:
+            "Long-term exposure to ultraviolet (UV) light from the sun or tanning beds.",
+          treatment:
+            "Cryotherapy, laser therapy, chemical peels, and topical medications.",
+        },
+        Benign_Tumors: {
+          description:
+            "Non-cancerous growths on or under the skin, usually harmless but sometimes requiring removal.",
+          cause: "Genetic factors, infections, or environmental exposure.",
+          treatment:
+            "Monitoring, surgical removal, or laser therapy if necessary.",
+        },
+        Bullous: {
+          description:
+            "A skin condition that causes large, fluid-filled blisters, often due to immune system disorders.",
+          cause: "Autoimmune diseases, infections, or allergic reactions.",
+          treatment:
+            "Corticosteroids, immunosuppressants, and proper wound care.",
+        },
+        Candidiasis: {
+          description:
+            "A fungal infection caused by Candida yeast, often affecting warm, moist areas of the body.",
+          cause:
+            "Weakened immune system, diabetes, prolonged antibiotic use, and poor hygiene.",
+          treatment:
+            "Antifungal creams, oral antifungal medications, and maintaining proper hygiene.",
+        },
+        Drug_Eruption: {
+          description:
+            "An adverse skin reaction caused by medications, leading to rashes, redness, or blisters.",
+          cause: "Allergic reaction or sensitivity to certain drugs.",
+          treatment:
+            "Stopping the medication, antihistamines, corticosteroids, and hydration.",
+        },
+        Eczema: {
+          description:
+            "A condition that makes the skin red, inflamed, and itchy.",
+          cause: "Genetics, allergens, irritants, and environmental triggers.",
+          treatment:
+            "Moisturizers, corticosteroids, and avoiding known triggers.",
+        },
+        "Hives (Urticaria)": {
+          description:
+            "A skin reaction that causes itchy welts due to an allergic reaction or unknown triggers.",
+          cause: "Allergens, stress, infections, or medications.",
+          treatment: "Antihistamines, corticosteroids, and avoiding allergens.",
+        },
+        "Infestations Bites": {
+          description:
+            "Skin irritation and rashes caused by insect bites or parasitic infections such as scabies or lice.",
+          cause:
+            "Bites from mosquitoes, fleas, ticks, mites, or lice infestations.",
+          treatment:
+            "Topical creams, antihistamines, and proper hygiene to prevent further infestations.",
+        },
+        Lichen: {
+          description:
+            "A skin condition characterized by thick, scaly patches that may be itchy or painful.",
+          cause:
+            "Autoimmune reactions, chronic inflammation, or unknown triggers.",
+          treatment: "Corticosteroid creams, antihistamines, and phototherapy.",
+        },
+        Lupus: {
+          description:
+            "An autoimmune disease that affects the skin, causing rashes and sensitivity to sunlight.",
+          cause:
+            "Genetic predisposition, environmental factors, and immune system dysfunction.",
+          treatment:
+            "Anti-inflammatory drugs, immunosuppressants, and avoiding sunlight exposure.",
+        },
+        Melanoma: {
+          description:
+            "A serious and aggressive form of skin cancer that develops from melanocytes.",
+          cause:
+            "Excessive UV exposure, genetic mutations, and fair skin type.",
+          treatment:
+            "Surgical removal, chemotherapy, immunotherapy, and radiation therapy.",
+        },
+        Moles: {
+          description:
+            "Clusters of pigmented skin cells that appear as small, dark brown spots.",
+          cause: "Genetic factors, sun exposure, and hormonal changes.",
+          treatment:
+            "Usually harmless, but removal is recommended if a mole changes in size, shape, or color.",
+        },
+        Psoriasis: {
+          description:
+            "A chronic autoimmune skin disease that speeds up the life cycle of skin cells, causing scaly patches.",
+          cause:
+            "Immune system dysfunction, genetic factors, and environmental triggers.",
+          treatment:
+            "Topical treatments, phototherapy, and systemic medications.",
+        },
+        Rosacea: {
+          description:
+            "A chronic skin condition causing redness, visible blood vessels, and bumps on the face.",
+          cause:
+            "Unknown, but triggers include sun exposure, stress, spicy foods, and alcohol.",
+          treatment:
+            "Topical treatments, antibiotics, laser therapy, and avoiding triggers.",
+        },
+        Seborrh_Keratoses: {
+          description:
+            "Non-cancerous, wart-like growths that appear on the skin, often with age.",
+          cause: "Genetics and aging.",
+          treatment:
+            "Cryotherapy, laser removal, or electrosurgery if necessary.",
+        },
+        "Skin Cancer": {
+          description:
+            "Uncontrolled growth of abnormal skin cells, often due to sun exposure.",
+          cause: "UV radiation, genetics, and weakened immune system.",
+          treatment:
+            "Surgery, chemotherapy, radiation therapy, and immunotherapy.",
+        },
+        "Sunlight Damage": {
+          description:
+            "Skin damage caused by prolonged exposure to UV rays, leading to premature aging and increased cancer risk.",
+          cause:
+            "Excessive sun exposure, tanning beds, and lack of sunscreen use.",
+          treatment:
+            "Sunscreen, antioxidants, retinoids, and skin-repairing treatments.",
+        },
+        Tinea: {
+          description:
+            "A fungal infection affecting the skin, scalp, or nails, also known as ringworm.",
+          cause:
+            "Fungal overgrowth due to moisture, poor hygiene, or direct contact.",
+          treatment:
+            "Antifungal creams, oral antifungal medications, and maintaining dry skin.",
+        },
+        "Unknown or No Disease": {
+          description: "No recognizable skin disease detected.",
+          cause: "N/A",
+          treatment: "Consult a dermatologist if symptoms persist.",
+        },
+        "Vascular Tumors": {
+          description:
+            "Abnormal growth of blood vessels in the skin, which may be benign or malignant.",
+          cause:
+            "Genetic mutations, environmental triggers, or unknown causes.",
+          treatment:
+            "Monitoring, laser therapy, or surgical removal if necessary.",
+        },
+        Vasculitis: {
+          description:
+            "Inflammation of blood vessels, leading to skin rashes, ulcers, or organ damage.",
+          cause: "Autoimmune conditions, infections, or allergic reactions.",
+          treatment:
+            "Corticosteroids, immunosuppressants, and managing underlying conditions.",
+        },
+        Vitiligo: {
+          description:
+            "A condition where the skin loses its pigment cells, causing white patches.",
+          cause: "Autoimmune disorder, genetic factors, and unknown triggers.",
+          treatment:
+            "Topical corticosteroids, light therapy, and skin grafting.",
+        },
+        Warts: {
+          description:
+            "Small, rough skin growths caused by the human papillomavirus (HPV).",
+          cause: "Direct contact with HPV, weakened immune system.",
+          treatment: "Cryotherapy, salicylic acid, and laser removal.",
+        },
+      };
+
+      const MAX_FILE_SIZE_MB = 10;
+      let currentPreviewUrl = null;
+      let currentStep = 1;
+      const TOTAL_STEPS = 4;
+      let questionnaireResolve = null;
+      let questionnaireReject = null;
+
+      function toggleMenu() {
+        const menu = document.querySelector("nav ul");
+        menu.classList.toggle("active");
+      }
+
+      function updateSelectedFileText(message, isError = false) {
+        const selectedFileText = document.getElementById("selectedFileText");
+        selectedFileText.textContent = message;
+        selectedFileText.classList.toggle("error", isError);
+      }
+
+      function clearPreview() {
+        const previewWrapper = document.getElementById("previewWrapper");
+        const previewImage = document.getElementById("previewImage");
+
+        previewWrapper.style.display = "none";
+        previewImage.removeAttribute("src");
+
+        if (currentPreviewUrl) {
+          URL.revokeObjectURL(currentPreviewUrl);
+          currentPreviewUrl = null;
+        }
+      }
+
+      function showPreview(file) {
+        const previewWrapper = document.getElementById("previewWrapper");
+        const previewImage = document.getElementById("previewImage");
+
+        clearPreview();
+        currentPreviewUrl = URL.createObjectURL(file);
+        previewImage.src = currentPreviewUrl;
+        previewWrapper.style.display = "block";
+      }
+
+      function validateAndSetFile(file) {
+        const fileInput = document.getElementById("fileInput");
+
+        if (!file) {
+          updateSelectedFileText("No image selected yet.");
+          clearPreview();
+          return false;
+        }
+
+        if (!file.type.startsWith("image/")) {
+          fileInput.value = "";
+          updateSelectedFileText("Please select a valid image file.", true);
+          clearPreview();
+          return false;
+        }
+
+        const maxSizeBytes = MAX_FILE_SIZE_MB * 1024 * 1024;
+        if (file.size > maxSizeBytes) {
+          fileInput.value = "";
+          updateSelectedFileText(
+            "Image is too large. Please choose a file under 10 MB.",
+            true
+          );
+          clearPreview();
+          return false;
+        }
+
+        const sizeText = (file.size / (1024 * 1024)).toFixed(2);
+        updateSelectedFileText(`Selected: ${file.name} (${sizeText} MB)`);
+        showPreview(file);
+        return true;
+      }
+
+      function setupFileUploadEnhancements() {
+        const uploadCard = document.getElementById("uploadCard");
+        const fileInput = document.getElementById("fileInput");
+
+        fileInput.addEventListener("change", () => {
+          validateAndSetFile(fileInput.files[0]);
+        });
+
+        uploadCard.addEventListener("dragover", (event) => {
+          event.preventDefault();
+          uploadCard.classList.add("drag-over");
+        });
+
+        uploadCard.addEventListener("dragleave", () => {
+          uploadCard.classList.remove("drag-over");
+        });
+
+        uploadCard.addEventListener("drop", (event) => {
+          event.preventDefault();
+          uploadCard.classList.remove("drag-over");
+
+          const file = event.dataTransfer.files[0];
+          if (!validateAndSetFile(file)) {
+            return;
+          }
+
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(file);
+          fileInput.files = dataTransfer.files;
+        });
+      }
+
+      function setLoadingState(isLoading) {
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        analyzeBtn.disabled = isLoading;
+        analyzeBtn.textContent = isLoading ? "Analyzing..." : "Analyze Image";
+      }
+
+      function renderList(targetId, items, fallbackText) {
+        const listElement = document.getElementById(targetId);
+        listElement.innerHTML = "";
+
+        const safeItems = Array.isArray(items) && items.length ? items : [fallbackText];
+        safeItems.forEach((item) => {
+          const li = document.createElement("li");
+          li.textContent = item;
+          listElement.appendChild(li);
+        });
+      }
+
+      function getSelectedRadioValue(name) {
+        const selected = document.querySelector(`input[name="${name}"]:checked`);
+        return selected ? selected.value : "";
+      }
+
+      function setQuestionnaireError(message = "") {
+        document.getElementById("questionnaireError").textContent = message;
+      }
+
+      function updateQuestionnaireStepUI() {
+        document.querySelectorAll(".step-pane").forEach((pane) => {
+          pane.classList.toggle(
+            "active",
+            Number(pane.getAttribute("data-step")) === currentStep
+          );
+        });
+
+        const fill = (currentStep / TOTAL_STEPS) * 100;
+        document.getElementById("stepProgressFill").style.width = `${fill}%`;
+
+        document.getElementById("questionnaireBack").style.visibility =
+          currentStep === 1 ? "hidden" : "visible";
+        document.getElementById("questionnaireNext").textContent =
+          currentStep === TOTAL_STEPS ? "Submit Answers" : "Next";
+      }
+
+      function validateCurrentStep() {
+        if (currentStep === 1) {
+          return !!getSelectedRadioValue("started_when");
+        }
+        if (currentStep === 2) {
+          return !!getSelectedRadioValue("possible_triggers");
+        }
+        if (currentStep === 3) {
+          return !!getSelectedRadioValue("known_causes");
+        }
+
+        const symptomUnknown = document.getElementById("symptomUnknown").checked;
+        const symptomText = document.getElementById("symptomText").value.trim();
+        return symptomUnknown || symptomText.length > 0;
+      }
+
+      function collectQuestionnaireAnswers() {
+        const symptomUnknown = document.getElementById("symptomUnknown").checked;
+        const symptomText = document.getElementById("symptomText").value.trim();
+
+        return {
+          started_when: getSelectedRadioValue("started_when") || "I do not know",
+          possible_triggers:
+            getSelectedRadioValue("possible_triggers") || "I do not know",
+          known_causes: getSelectedRadioValue("known_causes") || "I do not know",
+          symptoms: symptomUnknown ? "I do not know" : symptomText || "I do not know",
+        };
+      }
+
+      function openQuestionnaireModal() {
+        return new Promise((resolve, reject) => {
+          questionnaireResolve = resolve;
+          questionnaireReject = reject;
+          currentStep = 1;
+          setQuestionnaireError("");
+
+          const modal = document.getElementById("questionnaireModal");
+          modal.classList.add("open");
+          modal.setAttribute("aria-hidden", "false");
+          updateQuestionnaireStepUI();
+        });
+      }
+
+      function closeQuestionnaireModal() {
+        const modal = document.getElementById("questionnaireModal");
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
+
+      function setupQuestionnaireModal() {
+        const cancelBtn = document.getElementById("questionnaireCancel");
+        const backBtn = document.getElementById("questionnaireBack");
+        const nextBtn = document.getElementById("questionnaireNext");
+
+        cancelBtn.addEventListener("click", () => {
+          closeQuestionnaireModal();
+          if (questionnaireReject) {
+            questionnaireReject(new Error("Questionnaire cancelled"));
+          }
+        });
+
+        backBtn.addEventListener("click", () => {
+          setQuestionnaireError("");
+          if (currentStep > 1) {
+            currentStep -= 1;
+            updateQuestionnaireStepUI();
+          }
+        });
+
+        nextBtn.addEventListener("click", () => {
+          if (!validateCurrentStep()) {
+            setQuestionnaireError("Please answer this step or choose I do not know.");
+            return;
+          }
+
+          setQuestionnaireError("");
+
+          if (currentStep < TOTAL_STEPS) {
+            currentStep += 1;
+            updateQuestionnaireStepUI();
+            return;
+          }
+
+          const answers = collectQuestionnaireAnswers();
+          closeQuestionnaireModal();
+          if (questionnaireResolve) {
+            questionnaireResolve(answers);
+          }
+        });
+      }
+
+      async function predictDisease() {
+        let fileInput = document.getElementById("fileInput");
+        let file = fileInput.files[0];
+        let phoneNumber = document
+          .querySelector("input[name='phone']")
+          .value.trim();
+
+        console.log("📞 Phone number entered:", phoneNumber);
+
+        if (!file) {
+          alert("Please upload an image first.");
+          return;
+        }
+
+        let questionnaireAnswers;
+        try {
+          questionnaireAnswers = await openQuestionnaireModal();
+        } catch (error) {
+          return;
+        }
+
+        let formData = new FormData();
+        formData.append("file", file);
+        formData.append("started_when", questionnaireAnswers.started_when);
+        formData.append("possible_triggers", questionnaireAnswers.possible_triggers);
+        formData.append("known_causes", questionnaireAnswers.known_causes);
+        formData.append("symptoms", questionnaireAnswers.symptoms);
+
+        // Show loading spinner and hide results
+        setLoadingState(true);
+        document.getElementById("loading").style.display = "block";
+        document.getElementById("result").style.display = "none";
+
+        fetch("/predict", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            return response.json();
+          })
+          .then((data) => {
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("result").style.display = "block";
+            setLoadingState(false);
+
+            if (data.error) {
+              throw new Error(data.error); // Handle backend errors
+            }
+
+            document.getElementById("uploadedImage").src = data.image_path;
+            document.getElementById("uploadedImage").style.display = "block";
+            document.querySelector("#diseaseName span").innerText =
+              data.disease;
+
+            const diagnosisDetails = {
+              description: data.description || "No description available.",
+              cause: data.cause || "No cause information available.",
+              treatment: data.treatment || "No treatment information available.",
+            };
+
+            const doctorAdvice = data.doctor_advice || {};
+            document.getElementById("resultSummary").innerText =
+              doctorAdvice.summary || diagnosisDetails.description;
+            document.getElementById("resultCause").innerText =
+              doctorAdvice.possible_cause || diagnosisDetails.cause;
+            document.getElementById("visitDoctorText").innerText =
+              doctorAdvice.when_to_see_doctor ||
+              "Consult a dermatologist if symptoms persist or worsen.";
+
+            renderList(
+              "preventionList",
+              doctorAdvice.prevention_tips,
+              "Keep skin clean and avoid known triggers."
+            );
+            renderList(
+              "selfCareList",
+              doctorAdvice.self_care_tips,
+              diagnosisDetails.treatment
+            );
+            renderList(
+              "avoidList",
+              doctorAdvice.what_to_avoid,
+              "Avoid scratching and avoid harsh skin products."
+            );
+
+            // Send SMS only if phone number is entered
+            if (phoneNumber) {
+              console.log("📱 Sending SMS to:", phoneNumber);
+              sendSMS(phoneNumber, data.disease, diagnosisDetails);
+            } else {
+              console.log("📱 No phone number provided, skipping SMS");
+            }
+          })
+          .catch((error) => {
+            console.error("Error:", error);
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("result").style.display = "none"; // Hide results on failure
+            setLoadingState(false);
+            alert(
+              "Error analyzing image: " +
+                error.message +
+                ". Please try again."
+            );
+          });
+      }
+
+      function sendSMS(phone, disease, details) {
+        console.log("🚨 sendSMS function called!");
+        console.log("📞 Phone:", phone);
+        console.log("🦠 Disease:", disease);
+        console.log("📝 Details:", details);
+
+        // Add phone validation
+        if (!phone || phone.length < 10) {
+          console.log("❌ Invalid phone number provided:", phone);
+          alert("Please enter a valid phone number (at least 10 digits)");
+          return;
+        }
+
+        console.log("✅ Phone number is valid, proceeding with SMS...");
+
+        console.log("📤 Sending request to: /send_sms");
+
+        fetch("/send_sms", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            phone: phone,
+            disease: disease,
+            description: details.description,
+            cause: details.cause,
+            treatment: details.treatment,
+          }),
+        })
+          .then((response) => {
+            console.log("📥 Response status:", response.status);
+            console.log("📥 Response ok:", response.ok);
+            if (!response.ok) {
+              throw new Error(
+                `HTTP ${response.status}: ${response.statusText}`
+              );
+            }
+            return response.json();
+          })
+          .then((data) => {
+            console.log("📋 Response data:", data);
+            if (data.status === "success") {
+              alert(
+                "📱 SMS sent successfully to " +
+                  phone +
+                  "!\n\nCheck your phone for the disease analysis report."
+              );
+            } else {
+              console.log("SMS sending failed:", data.message);
+              let errorMsg = data.message;
+
+              // Provide user-friendly error messages
+              if (errorMsg.includes("unverified")) {
+                alert(
+                  "⚠️ SMS sending failed!\n\nReason: Phone number not verified.\n\nThis is a Twilio Trial Account which can only send SMS to verified numbers.\n\nTo receive SMS:\n1. Verify your number at console.twilio.com\n2. Or ask the admin to upgrade to a paid Twilio account"
+                );
+              } else if (errorMsg.includes("credentials")) {
+                alert(
+                  "⚠️ SMS sending failed!\n\nReason: Invalid Twilio configuration.\n\nPlease contact the administrator to fix the SMS service."
+                );
+              } else {
+                alert(
+                  "⚠️ SMS sending failed: " +
+                    errorMsg +
+                    "\n\nPlease try again or contact support."
+                );
+              }
+            }
+          })
+          .catch((error) => {
+            console.error("❌ SMS Error Details:", error);
+            console.error("❌ Error message:", error.message);
+            console.error("❌ Error stack:", error.stack);
+            alert(
+              "❌ Error sending SMS: " +
+                error.message +
+                "\n\nCheck browser console for details."
+            );
+          });
+      }
+      let scene, camera, renderer, particles;
+
+      function init() {
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(
+          75,
+          window.innerWidth / window.innerHeight,
+          1,
+          1000
+        );
+        camera.position.z = 50;
+
+        renderer = new THREE.WebGLRenderer({
+          canvas: document.getElementById("bgCanvas"),
+          alpha: true,
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 1000;
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+          posArray[i] = (Math.random() - 0.5) * 200;
+        }
+
+        particlesGeometry.setAttribute(
+          "position",
+          new THREE.BufferAttribute(posArray, 3)
+        );
+
+        const particlesMaterial = new THREE.PointsMaterial({
+          size: 0.6,
+          color: "#ffffff",
+          transparent: true,
+          opacity: 0.8,
+          blending: THREE.AdditiveBlending,
+        });
+
+        particles = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particles);
+
+        animate();
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+
+        // Smooth natural floating effect
+        particles.rotation.y += 0.0005;
+        particles.rotation.x += 0.0005;
+
+        const positions = particles.geometry.attributes.position.array;
+        for (let i = 0; i < positions.length; i += 3) {
+          positions[i] +=
+            Math.sin(i * 0.02 + performance.now() * 0.00005) * 0.03;
+          positions[i + 1] +=
+            Math.cos(i * 0.02 + performance.now() * 0.00005) * 0.03;
+        }
+        particles.geometry.attributes.position.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+
+      window.addEventListener("resize", () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+      });
+
+      setupFileUploadEnhancements();
+      setupQuestionnaireModal();
+      init();
+    </script>
+  </body>
+</html>
